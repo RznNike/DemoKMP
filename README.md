@@ -27,6 +27,7 @@ This is a sample project with a set of solutions to typical problems, demonstrat
 * Dynamic BuildConfig with platform and build type information
 * Charts
 * Markdown
+* Image gallery dialog
 
 #### PC only
 * App building to jar file and launch using script
@@ -44,7 +45,6 @@ This is a sample project with a set of solutions to typical problems, demonstrat
 #### Android only
 * UI for viewing network logs from a device
 * Convenient permissions requests
-* Image gallery dialog
 * Barcode scanner
 
 ## Screenshots
@@ -93,6 +93,7 @@ This is a sample project with a set of solutions to typical problems, demonstrat
 * [BuildKonfig](https://github.com/yshrsmz/BuildKonfig)
 * [Vico](https://github.com/patrykandpatrick/vico)
 * [Multiplatform Markdown Renderer](https://github.com/mikepenz/multiplatform-markdown-renderer)
+* [ZoomImage](https://github.com/panpf/zoomimage)
 * [Kover](https://github.com/Kotlin/kotlinx-kover)
 * [JUnit 4](https://github.com/junit-team/junit4)
 
@@ -104,7 +105,6 @@ This is a sample project with a set of solutions to typical problems, demonstrat
 #### Android only
 * [Chucker](https://github.com/ChuckerTeam/chucker)
 * [Accompanist (permissions)](https://github.com/google/accompanist/tree/main/permissions)
-* [Telephoto](https://github.com/saket/telephoto)
 * [CameraX](https://developer.android.com/media/camera/camerax)
 * [MLKit (barcode)](https://developers.google.com/ml-kit/vision/barcode-scanning/android)
 * [Robolectric](https://github.com/robolectric/robolectric)

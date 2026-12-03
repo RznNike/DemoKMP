@@ -27,6 +27,7 @@
 * Динамический BuildConfig с информацией о платформе и типе сборки
 * Графики
 * Markdown
+* Диалог с галереей изображений
 
 #### Только для ПК
 * Сборка приложения в jar файл и запуск с помощью скрипта
@@ -45,7 +46,6 @@
 #### Только для Android
 * UI для просмотра сетевых логов с устройства
 * Удобный запрос разрешений
-* Диалог с галереей изображений
 * Сканер штрихкодов
 
 ## Скриншоты
@@ -94,6 +94,7 @@
 * [BuildKonfig](https://github.com/yshrsmz/BuildKonfig)
 * [Vico](https://github.com/patrykandpatrick/vico)
 * [Multiplatform Markdown Renderer](https://github.com/mikepenz/multiplatform-markdown-renderer)
+* [ZoomImage](https://github.com/panpf/zoomimage)
 * [Kover](https://github.com/Kotlin/kotlinx-kover)
 * [JUnit 4](https://github.com/junit-team/junit4)
 
@@ -105,7 +106,6 @@
 #### Только для Android
 * [Chucker](https://github.com/ChuckerTeam/chucker)
 * [Accompanist (permissions)](https://github.com/google/accompanist/tree/main/permissions)
-* [Telephoto](https://github.com/saket/telephoto)
 * [CameraX](https://developer.android.com/media/camera/camerax)
 * [MLKit (barcode)](https://developers.google.com/ml-kit/vision/barcode-scanning/android)
 * [Robolectric](https://github.com/robolectric/robolectric)
