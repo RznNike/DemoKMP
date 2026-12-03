@@ -93,6 +93,7 @@ kotlin {
             implementation(libs.coil)
             implementation(libs.coil.compose)
             implementation(libs.coil.okhttp)
+            implementation(libs.coil.zoomable)
 
             implementation(libs.vico.compose)
             implementation(libs.vico.compose.m3)
@@ -108,8 +109,6 @@ kotlin {
             implementation(libs.koin.android)
 
             implementation(libs.permissions)
-
-            implementation(libs.coil.zoomable)
 
             implementation(libs.camera)
             implementation(libs.camera.lifecycle)
