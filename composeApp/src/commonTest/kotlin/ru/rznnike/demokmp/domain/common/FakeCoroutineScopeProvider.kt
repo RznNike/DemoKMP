@@ -22,5 +22,6 @@ class FakeCoroutineScopeProvider(
     override val io: CoroutineScope = CoroutineScope(ioDispatcher + job)
     override val unconfined: CoroutineScope = CoroutineScope(unconfinedDispatcher + job)
 
+    @Suppress("unused")
     fun cancel() = job.cancel()
 }

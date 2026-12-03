@@ -37,7 +37,7 @@ class GetDBExampleDataListUseCaseTest {
         val result = useCase()
 
         // Assert
-        assertEquals(emptyList<DBExampleData>(), result.data)
+        assertEquals(emptyList(), result.data)
         assertNull(result.error)
     }
 

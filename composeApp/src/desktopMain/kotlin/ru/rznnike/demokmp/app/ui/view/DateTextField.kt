@@ -1,3 +1,5 @@
+@file:Suppress("KotlinDeprecation")
+
 package ru.rznnike.demokmp.app.ui.view
 
 import androidx.compose.foundation.BorderStroke
@@ -192,6 +194,7 @@ fun DateTextField(
     }
 }
 
+@Suppress("DEPRECATION")
 class DateVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val dotIndexesWithOffset = listOf(2, 5) // 00.00.0000

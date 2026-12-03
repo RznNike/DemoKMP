@@ -1,6 +1,8 @@
 package ru.rznnike.demokmp.data.gateway
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import ru.rznnike.demokmp.domain.common.FakeDispatcherProvider
 import ru.rznnike.demokmp.domain.gateway.AppGateway
 import ru.rznnike.demokmp.domain.model.common.LauncherConfig
@@ -35,12 +37,14 @@ class AppGatewayImplTest {
     @Test
     fun `returns true when the single instance port is already occupied`() = runTest {
         // Arrange
-        ServerSocket(port).use {
-            // Act
-            val result = gateway.checkIfAppIsAlreadyRunning()
+        withContext(Dispatchers.IO) {
+            ServerSocket(port).use {
+                // Act
+                val result = gateway.checkIfAppIsAlreadyRunning()
 
-            // Assert
-            assertTrue(result)
+                // Assert
+                assertTrue(result)
+            }
         }
     }
 
@@ -54,8 +58,10 @@ class AppGatewayImplTest {
             gateway.closeAppSingleInstanceSocket()
 
             // Assert
-            ServerSocket(port).use { socket ->
-                assertTrue(socket.isBound)
+            withContext(Dispatchers.IO) {
+                ServerSocket(port).use { socket ->
+                    assertTrue(socket.isBound)
+                }
             }
         } finally {
             gateway.closeAppSingleInstanceSocket()

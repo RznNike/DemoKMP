@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.vinceglb.filekit.dialogs.FileKitDialogParent
@@ -352,7 +352,7 @@ class LoggerScreen : DesktopNavigationScreen() {
         }
 
         // Main layout
-        key(Locale.current) {
+        key(LocalLocale.current) {
             Column(
                 modifier = Modifier
                     .padding(16.dp)

@@ -319,6 +319,7 @@ class AppWebSocketManagerImplTest {
             try {
                 manager.getSession().messages.toList(collected)
             } catch (_: Exception) {
+                ensureActive()
             }
         }
         advanceUntilIdle()

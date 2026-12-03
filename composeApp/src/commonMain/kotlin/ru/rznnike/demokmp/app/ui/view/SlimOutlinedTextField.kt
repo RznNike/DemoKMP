@@ -1,3 +1,5 @@
+@file:Suppress("KotlinDeprecation")
+
 package ru.rznnike.demokmp.app.ui.view
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import ru.rznnike.demokmp.app.ui.theme.LocalCustomColorScheme
 import ru.rznnike.demokmp.app.utils.addIf
 
+@Suppress("DEPRECATION")
 @Composable
 fun SlimOutlinedTextField(
     value: TextFieldValue,
@@ -140,6 +143,7 @@ fun SlimOutlinedTextField(
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 fun SlimOutlinedTextField(
     value: String,

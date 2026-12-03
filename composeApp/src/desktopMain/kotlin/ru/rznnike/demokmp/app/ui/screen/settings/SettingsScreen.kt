@@ -13,7 +13,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.*
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,7 +58,7 @@ class SettingsScreen : DesktopNavigationScreen() {
             }
         }
 
-        key(Locale.current) {
+        key(LocalLocale.current) {
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {

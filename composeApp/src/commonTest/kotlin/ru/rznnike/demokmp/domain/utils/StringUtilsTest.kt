@@ -12,7 +12,7 @@ class StringUtilsTest {
         val result = "123.45".toBigDecimalOrNullSmart()
 
         // Assert
-        assertEquals(BigDecimal("123.45"), result)
+        assertEquals("123.45".toBigDecimal(), result)
     }
 
     @Test
@@ -21,7 +21,7 @@ class StringUtilsTest {
         val result = "1 234 567.89".toBigDecimalOrNullSmart()
 
         // Assert
-        assertEquals(BigDecimal("1234567.89"), result)
+        assertEquals("1234567.89".toBigDecimal(), result)
     }
 
     @Test
@@ -30,7 +30,7 @@ class StringUtilsTest {
         val result = "1234,56".toBigDecimalOrNullSmart()
 
         // Assert
-        assertEquals(BigDecimal("1234.56"), result)
+        assertEquals("1234.56".toBigDecimal(), result)
     }
 
     @Test
@@ -66,7 +66,7 @@ class StringUtilsTest {
         val result = "1 000,5".toBigDecimalSmart()
 
         // Assert
-        assertEquals(BigDecimal("1000.5"), result)
+        assertEquals("1000.5".toBigDecimal(), result)
     }
 
     @Test
