@@ -1,10 +1,10 @@
 [versions]
 kotlin = "2.4.21"
-compose = "1.12.2"
+compose = "1.13.0"
 coroutines = "1.11.0"
 koin = "4.2.2"
 ktorfit = "2.7.5"
-ktor = "3.6.1"
+ktor = "3.6.2"
 coil = "3.6.3"
 room = "2.8.5"
 filekit = "0.17.1"
@@ -35,7 +35,7 @@ compose-ui-test-junit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", v
 # https://mvnrepository.com/artifact/org.jetbrains.compose.material3/material3
 # Update the version according to the main Compose library dependencies
 #noinspection NewerVersionAvailable
-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.12.0-alpha03" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.13.0" }
 
 # ViewModel
 # https://mvnrepository.com/artifact/org.jetbrains.androidx.lifecycle/lifecycle-viewmodel-navigation3
@@ -47,7 +47,7 @@ compose-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewm
 # https://mvnrepository.com/artifact/org.jetbrains.androidx.navigation3/navigation3-ui
 # Update the version according to the main Compose library dependencies
 #noinspection NewerVersionAvailable
-compose-navigation = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version = "1.2.0-rc01" }
+compose-navigation = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version = "1.2.0" }
 
 # Coroutines
 # https://github.com/Kotlin/kotlinx.coroutines
@@ -120,7 +120,7 @@ markdown-material = { module = "com.mikepenz:multiplatform-markdown-renderer-m3"
 
 # Logging (for Ktor)
 # https://mvnrepository.com/artifact/ch.qos.logback/logback-classic
-logback = { module = "ch.qos.logback:logback-classic", version = "1.6.7" }
+logback = { module = "ch.qos.logback:logback-classic", version = "1.6.8" }
 
 # PDF renderer
 # https://mvnrepository.com/artifact/org.apache.pdfbox/pdfbox
@@ -186,7 +186,7 @@ androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", vers
 # https://mvnrepository.com/artifact/androidx.compose.ui/ui-test-manifest
 # Update the version according to the main Compose library dependencies
 #noinspection NewerVersionAvailable
-androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version = "1.12.1" }
+androidx-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version = "1.13.1" }
 
 
 [plugins]
@@ -198,7 +198,7 @@ android-application = { id = "com.android.application", version = "9.3.3" }
 
 # BuildConfig
 # https://github.com/yshrsmz/BuildKonfig
-buildkonfig = { id = "com.codingfeline.buildkonfig", version = "0.24.0" }
+buildkonfig = { id = "com.codingfeline.buildkonfig", version = "0.24.1" }
 
 # KSP
 # https://mvnrepository.com/artifact/com.google.devtools.ksp/com.google.devtools.ksp.gradle.plugin?repo=central
