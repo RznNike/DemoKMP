@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/nav | Priority: high | Version: 1.4 | Updated: 2026-11-09 -->
+<!-- Context: project-intelligence/nav | Priority: high | Version: 1.5 | Updated: 2026-12-04 -->
 
 # Project Intelligence
 
@@ -7,7 +7,7 @@
 ## Structure
 
 ```
-.opencode/context/project-intelligence/
+.ai/context/project-intelligence/
 ├── navigation.md              # This file - quick overview
 ├── business-domain.md         # Why: reference KMP demo project
 ├── technical-domain.md        # How: stack, architecture, patterns
@@ -53,7 +53,7 @@
 ## Maintenance
 
 Trigger → Action:
-- Stack change → update `technical-domain.md`
+- Stack / dependency / module-layout change → update `technical-domain.md` and this file
 - New pattern shape → update `code-patterns.md`
 - Test stack / source-set change → update `testing-strategy.md`
 - New shared test rule or fake kind → update `testing-strategy.md` + `living-notes.md`
@@ -66,9 +66,10 @@ Trigger → Action:
 
 | Context           | Code                                                        |
 |-------------------|-------------------------------------------------------------|
-| Stack & structure | `gradle/libs.versions.toml`, `composeApp/build.gradle.kts`  |
+| Modules           | `:androidApp` (Android app), `:composeApp` (shared KMP + desktop), `:launcher` (Kotlin/Native) |
+| Stack & structure | `gradle/libs.versions.toml`, `composeApp/build.gradle.kts`, `androidApp/build.gradle.kts` |
 | Source root       | `composeApp/src/commonMain/kotlin/ru/rznnike/demokmp/`      |
-| Test roots        | `commonTest/`, `desktopTest/`, `androidUnitTest/`           |
+| Test roots        | `commonTest/`, `desktopTest/`, `androidHostTest/`           |
 | Test rule         | `commonTest/.../app/common/viewmodel/ViewModelTestRule.kt`  |
 | Coverage report   | `:composeApp:koverHtmlReportDesktopDebug`                   |
 

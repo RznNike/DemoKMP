@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/testing-strategy | Priority: high | Version: 2.1 | Updated: 2026-11-09 -->
+<!-- Context: project-intelligence/testing-strategy | Priority: high | Version: 2.2 | Updated: 2026-12-04 -->
 
 # Testing Strategy
 
@@ -22,11 +22,11 @@
 | `ktor-mock`                   | `MockEngine` for HTTP/interceptor tests             |
 | `koin-test`                   | DI graph validation (`verify()` — JVM-only API)     |
 | Compose UI test (`junit4` v2)| `createComposeRule()` host (desktop + Android)      |
-| `robolectric` 4.17            | Android framework on the host JVM                   |
+| `robolectric` 4.18.1          | Android framework on the host JVM                   |
 | `junit` 4.13.2 + `espresso` 3.7.0 | JUnit4 runner + Android UI assertions          |
 | `kover` 0.9.11                | Line/branch coverage reports                        |
 
-Declared in `composeApp/build.gradle.kts` → `commonTest`, `desktopTest`, `androidUnitTest`.
+Declared in `composeApp/build.gradle.kts` → `commonTest`, `desktopTest`, `androidHostTest` (the AGP 9 Android host-test source set; Android app tasks themselves live in `:androidApp`).
 
 ## Source Sets
 
@@ -34,12 +34,12 @@ Declared in `composeApp/build.gradle.kts` → `commonTest`, `desktopTest`, `andr
 |-------------------|-------|---------|-------|-----------------------------------------------------------------------|
 | `commonTest`      | 130   | 111     | 679   | Platform-independent tests, all fakes, shared rules, UI-test API      |
 | `desktopTest`     | 30    | 30      | 176   | Desktop-bound tests + Compose UI smoke tests                          |
-| `androidUnitTest` | 5     | 5       | 12    | Host-JVM Android tests (Robolectric, `isReturnDefaultValues = true`)  |
+| `androidHostTest` | 12    | 12      | 38    | Host-JVM Android tests (7 Robolectric, 5 plain JUnit)                  |
 | `androidTest`     | —     | —       | —     | **Not present** — no instrumented/UI-device tests                     |
 
-**Source-level total: 867 `@Test` cases** (counted 2026-11-09; files containing `@Test`, excluding helpers).
+**Source-level total: 893 `@Test` cases** (counted 2026-12-04; files containing `@Test`, excluding helpers).
 
-**Executed totals** (unfiltered, `TEST-*.xml`): `desktopTest` = **141 suites / 855 tests / 0 failures**; `testDebugUnitTest` = **116 suites / 691 tests / 0 failures**. The difference from source-level counts is that each task also runs `commonTest`.
+**Executed totals** (unfiltered, `TEST-*.xml`): `desktopTest` = **141 suites / 855 tests / 0 failures**; `testAndroidHostTest` = **123 suites / 717 tests / 0 failures** (verified 2026-12-04). The difference from source-level counts is that each task also runs `commonTest`.
 
 **Why the split**: tests touching JVM/desktop-only APIs (COM, shell, Room on desktop, log formatting) cannot live in `commonTest`; Android-only code cannot run on the desktop host. Everything else stays in `commonTest` so it runs on every target.
 
@@ -73,7 +73,7 @@ class FakeHTTPExampleGateway : HTTPExampleGateway {
 
 ## ViewModel Tests — `ViewModelTestRule`
 
-`viewModelScope` hardcodes `Dispatchers.Main`, so it cannot be replaced by injection. Without `Dispatchers.setMain`, a ViewModel's `init` coroutines run on the Swing EDT under `desktopTest` and **throw** under `testDebugUnitTest` (no `Main` at all). The shared rule hides both:
+`viewModelScope` hardcodes `Dispatchers.Main`, so it cannot be replaced by injection. Without `Dispatchers.setMain`, a ViewModel's `init` coroutines run on the Swing EDT under `desktopTest` and **throw** on the Android host JVM (no `Main` at all). The shared rule hides both:
 
 ```kotlin
 // app/common/viewmodel/ViewModelTestRule.kt (commonTest)
@@ -107,20 +107,18 @@ fun `state is loaded`() = runTest(rule.dispatcher) {   // ← must share the rul
 
 ## Android Host Tests — Robolectric
 
-`androidUnitTest` runs Android framework code on the host JVM. Five classes:
+`androidHostTest` (AGP 9 host-test source set in `:composeApp`) runs Android framework code on the host JVM. Twelve classes:
 
-| Class | Scope |
+| Group | Classes |
 |---|---|
-| `KoinModuleAndroidTest` | Real `PreferenceModule.android` + `DatabaseModule.android` runtime resolution |
-| `ScreenKeyListTest` | Android `screenKeyList` registration |
-| `ComposeUiHostSmokeTest` | Compose render + click + recompose on the Android host |
-| `ActivityViewModelTest` | Android-only ViewModel |
-| `BarcodeExampleViewModelTest` | Android-only ViewModel |
+| Robolectric (7) | `KoinModuleAndroidTest`, `BarcodeScannerViewModelTest`, `ActivityUtilsTest`, `IntentUtilsTest`, `ClipboardUtilsAndroidTest`, `PlatformUtilsAndroidTest`, `ComposeUiHostSmokeTest` |
+| Plain host JVM (5) | `ScreenKeyListTest`, `PermissionHandlerTest`, `ActivityViewModelTest`, `BarcodeExampleViewModelTest`, `ShellManagerAndroidTest` |
 
 - `@RunWith(RobolectricTestRunner::class)`, `@Config(sdk = [37], application = Application::class)`, `@GraphicsMode(GraphicsMode.Mode.NATIVE)` for Compose.
 - `application = Application::class` avoids instantiating `.app.App`, whose `onCreate()` starts global Koin.
-- `testOptions.unitTests.isIncludeAndroidResources = true` + `isReturnDefaultValues = true`.
-- Test JVM runs on **Java 21** (Chucker class-file 65 + Robolectric manifest receivers + API 37); compilation stays on JVM 17.
+- Android resources and `isReturnDefaultValues = true` are enabled for host tests via the AGP 9 host-test DSL in `composeApp/build.gradle.kts`.
+- Test JVM and compilation both target **Java 21** (JVM 21 is configured in each module).
+- The Gradle task is `:composeApp:testAndroidHostTest` (source set `androidHostTest`).
 - Cost: ~9 s per Compose class. Prefer `desktopTest` unless the assertion needs the Android runtime.
 
 ## Compose UI Tests
@@ -134,10 +132,10 @@ fun `state is loaded`() = runTest(rule.dispatcher) {   // ← must share the rul
 
 ## Coverage — Kover
 
-- Plugin `org.jetbrains.kotlinx.kover` **0.9.11**; merged variant `desktopDebug` = `desktop` + `debug`.
+- Plugin `org.jetbrains.kotlinx.kover` **0.9.11**; merged variant `desktopDebug` = `desktop` + `android`.
 - Reports: `:composeApp:koverHtmlReportDesktopDebug`, `:composeApp:koverXmlReportDesktopDebug`.
-- Verify: `:composeApp:koverVerifyDesktopDebug` — advisory (`warningInsteadOfFailure = true`), `minValue = 70` LINE.
-- **Baseline (2026-10-31): 32.84 % line**.
+- Verify: three per-layer tier variants — `domainTier` (97 % LINE), `dataTier` (93 %), `appTier` (40 %); all advisory (`warningInsteadOfFailure = true`).
+- **Last measured overall line coverage (2026-10-31): 32.84 %** — the single 70 % floor was replaced by the per-layer ratchets above.
 - Excluded: Room/KSP (`*_Impl`, `*_Factory`, `*Dao_Impl*`, `*Database_Impl*`), BuildKonfig, generated Compose resources, Compose singletons/lambdas, `@Preview`.
 - `dev` source set is excluded — it does not depend on `commonMain`, so BuildKonfig's `actual` has no visible `expect` (Kover would fail on `ACTUAL_WITHOUT_EXPECT`).
 
@@ -147,7 +145,7 @@ fun `state is loaded`() = runTest(rule.dispatcher) {   // ← must share the rul
 |------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
 | UseCases (all feature folders)                 | ✅ 48 / 48 `domain/interactor/**`                                                                                                 |
 | UseCase bases / `UseCaseResult`                | ✅ 5 / 5 `domain/common/interactor/**`                                                                                            |
-| ViewModels                                     | ✅ every ViewModel except `BarcodeScannerViewModel` (13 common, 5 desktop, 2 Android)                                            |
+| ViewModels                                     | ✅ every ViewModel except `BarcodeScannerViewModel` (14 common, 5 desktop, 3 Android)                                            |
 | DI graph                                       | ✅ `AppComponentTest` (`verify()`), `KoinModuleTest`, `KoinModuleAndroidTest`, `NetworkModuleTest`, `DispatcherProviderTest`      |
 | Gateways (data)                                | ✅ 10 impls (7 `commonTest` + 3 `desktopTest`)                                                                                    |
 | Network                                        | ✅ `AppApi`, `AppWebSocketManagerImpl`, 4 interceptors, `CustomServerException`                                                   |
@@ -167,19 +165,21 @@ fun `state is loaded`() = runTest(rule.dispatcher) {   // ← must share the rul
 - Test package: identical to the production package.
 - Arrange → Act → Assert, with the **Arrange** block first.
 - Error branches are exercised via the fake's `errorToThrow`, never via mocking.
-- Platform-bound tests go in `desktopTest`; Android-bound tests in `androidUnitTest`; everything else in `commonTest`.
-- Compose UI tests default to `desktopTest`; mirror to `androidUnitTest` only when the assertion needs the Android runtime.
+- Platform-bound tests go in `desktopTest`; Android-bound tests in `androidHostTest`; everything else in `commonTest`.
+- Compose UI tests default to `desktopTest`; mirror to `androidHostTest` only when the assertion needs the Android runtime.
 
 ## Commands & Gotchas
 
 ```bash
-./gradlew :composeApp:desktopTest -PPROJECT_KEY_PASSWORD=test -PPROJECT_KEYSTORE_PASSWORD=test
-./gradlew :composeApp:testDebugUnitTest -PPROJECT_KEY_PASSWORD=test -PPROJECT_KEYSTORE_PASSWORD=test
-./gradlew :composeApp:koverHtmlReportDesktopDebug -PPROJECT_KEY_PASSWORD=test -PPROJECT_KEYSTORE_PASSWORD=test
+./gradlew :composeApp:desktopTest
+./gradlew :composeApp:testAndroidHostTest
+./gradlew :composeApp:koverHtmlReportDesktopDebug
 ```
 
+- The Android host-test task is `testAndroidHostTest` in `:composeApp` (source set `androidHostTest`, not a task name).
 - Run the two test tasks **separately** with `--max-workers=1`; running both in one invocation forks ~115 JVMs and can OOM (`mmap failed`).
-- Signing properties are required at configuration time — non-interactive tasks fail without them.
+- Signing properties come from `gradle.properties` (stub values in this demo). Override with `-PPROJECT_KEY_PASSWORD=<your-key-password> -PPROJECT_KEYSTORE_PASSWORD=<your-keystore-password>`; never commit real secrets.
+- Android application tasks (`assembleDebug`, `installDebug`) belong to `:androidApp`; desktop tasks stay on `:composeApp`.
 - Results are per-task and **replaced** by a `--tests`-filtered run; recount only after an unfiltered run.
 - `BUILD SUCCESSFUL` alone is not proof — check `composeApp/build/test-results/<task>/TEST-*.xml` (`tests="N" failures="0"`).
 
@@ -187,10 +187,10 @@ fun `state is loaded`() = runTest(rule.dispatcher) {   // ← must share the rul
 
 | Context        | Code                                                                      |
 |----------------|---------------------------------------------------------------------------|
-| Test deps      | `composeApp/build.gradle.kts` (`commonTest`, `desktopTest`, `androidUnitTest`, `testOptions`) |
+| Test deps      | `composeApp/build.gradle.kts` (`commonTest`, `desktopTest`, `androidHostTest`, host-test options) |
 | Shared rule    | `composeApp/src/commonTest/.../app/common/viewmodel/ViewModelTestRule.kt` |
 | Fakes          | `composeApp/src/commonTest/kotlin/ru/rznnike/demokmp/domain/gateway/`     |
-| Android tests  | `composeApp/src/androidUnitTest/kotlin/ru/rznnike/demokmp/`               |
+| Android tests  | `composeApp/src/androidHostTest/kotlin/ru/rznnike/demokmp/`               |
 | Platform tests | `composeApp/src/desktopTest/kotlin/ru/rznnike/demokmp/`                   |
 
 ## Related Files

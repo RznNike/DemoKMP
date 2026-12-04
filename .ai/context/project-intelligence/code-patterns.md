@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/code-patterns | Priority: high | Version: 1.2 | Updated: 2026-11-09 -->
+<!-- Context: project-intelligence/code-patterns | Priority: high | Version: 1.3 | Updated: 2026-12-04 -->
 
 # Code Patterns
 
@@ -73,17 +73,11 @@ fun DBExampleDataEntity.toDBExampleData() = DBExampleData(id = id, name = name)
 `LoggerExtension` is the abstract base; each sink implements `addMessage`. `Logger` captures one timestamp per message and feeds extensions through a single-consumer queue.
 
 ```kotlin
-abstract class LoggerExtension(
-    protected val stopAfterOneError: Boolean = false,
-    protected val isDebugEnabled: Boolean = BuildKonfig.DEBUG
-) {
+abstract class LoggerExtension(/* stopAfterOneError, isDebugEnabled */) {
     open fun init(clock: Clock, coroutineDispatcher: CoroutineDispatcher)
-    open suspend fun i(tag: String, message: String, timestamp: Long = clock.millis()) =
-        addMessage(tag, message, LogLevel.INFO, timestamp = timestamp)
     abstract suspend fun addMessage(
         tag: String, message: String, level: LogLevel,
-        type: LogType = LogType.DEFAULT, timestamp: Long = clock.millis(),
-        callback: suspend (LogMessage) -> Unit = { }
+        type: LogType = LogType.DEFAULT, timestamp: Long = clock.millis()
     )
 }
 ```
@@ -100,7 +94,6 @@ class FakeHTTPExampleGateway : HTTPExampleGateway {
     var errorToThrow: Exception? = null
     val requestedCounts = mutableListOf<Int>()
     var links: List<String> = emptyList()
-
     override suspend fun getRandomImageLinks(count: Int): List<String> {
         errorToThrow?.let { throw it }
         requestedCounts += count
@@ -132,15 +125,10 @@ Use `createComposeRule()` from the `v2` package and the DI-free `PreviewDesktopA
 ```kotlin
 class DropdownSelectorTest {
     @get:Rule val rule = createComposeRule()   // androidx.compose.ui.test.junit4.v2
-
     @Test
     fun `emits tapped item`() {
         var selected = ""
-        rule.setContent {
-            PreviewDesktopAppTheme {
-                DropdownSelector(items = listOf("One"), onSelect = { selected = it })
-            }
-        }
+        rule.setContent { PreviewDesktopAppTheme { DropdownSelector(listOf("One")) { selected = it } } }
         rule.onNodeWithText("One").performClick()
         rule.runOnIdle { assertEquals("One", selected) }
     }
@@ -151,8 +139,7 @@ Do **not** compose screens that need `LocalWindow`, `ViewModelStoreOwner`, `getN
 
 ## 9. Robolectric Host Test (Android)
 
-Android framework code runs on the host JVM; no emulator.
-
+Android framework code runs on the host JVM; no emulator. These tests live in `composeApp/src/androidHostTest` (AGP 9 host-test source set); the Android application entry point itself is in `:androidApp`.
 ```kotlin
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37], application = Application::class)
@@ -160,13 +147,26 @@ Android framework code runs on the host JVM; no emulator.
 class KoinModuleAndroidTest {
     @Test
     fun `resolves Android preferences`() {
-        val app = koinApplication {
+        koinApplication {
             androidContext(RuntimeEnvironment.getApplication())
             modules(appComponent)
         }
         // assert a real SharedPreferences / Room round-trip
     }
 }
+```
+
+## 10. Shared Component with `expect/actual` Host
+
+Shared UI lives in `commonMain`; only the platform window host is `expect/actual`.
+```kotlin
+// commonMain — shared content
+@Composable fun ImageGallery(showGallery: MutableState<Boolean>, items: List<String>) {
+    if (showGallery.value) ImageGalleryDialog(showGallery) { /* pager + zoomable image */ }
+}
+@Composable expect fun ImageGalleryDialog(showGallery: MutableState<Boolean>, content: @Composable () -> Unit)
+// androidMain / desktopMain — platform Dialog host, shared content
+@Composable actual fun ImageGalleryDialog(...) = Dialog(onDismissRequest = /* ... */) { content() }
 ```
 
 ## Naming Conventions
@@ -191,7 +191,7 @@ class KoinModuleAndroidTest {
 | Room entities    | `data/storage/entity/*.kt`                                     |
 | Logger bases     | `domain/log/extension/*.kt`                                    |
 | Fakes            | `commonTest/kotlin/ru/rznnike/demokmp/domain/gateway/Fake*.kt` |
-| UI tests         | `desktopTest/.../app/ui/**`, `androidUnitTest/.../ComposeUiHostSmokeTest.kt` |
+| UI tests         | `desktopTest/.../app/ui/**`, `androidHostTest/.../ComposeUiHostSmokeTest.kt` |
 | Test rule        | `commonTest/.../app/common/viewmodel/ViewModelTestRule.kt`     |
 
 ## Related Files

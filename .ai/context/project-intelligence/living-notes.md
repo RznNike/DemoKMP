@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/notes | Priority: medium | Version: 1.4 | Updated: 2026-11-09 -->
+<!-- Context: project-intelligence/notes | Priority: medium | Version: 1.5 | Updated: 2026-12-04 -->
 
 # Living Notes
 
@@ -15,21 +15,12 @@
 
 | Item                            | Impact                                                                                  | Priority | Mitigation                                                   |
 |---------------------------------|-----------------------------------------------------------------------------------------|----------|--------------------------------------------------------------|
-| Android coverage is thin        | 5 host-JVM classes; camera/MLKit/permissions/device Room untested                       | Medium   | Grow `androidUnitTest`; add instrumented tests only if device workflow appears |
+| Android coverage is thin        | 12 host-JVM classes (7 Robolectric); camera/MLKit/permissions/device Room untested     | Medium   | Grow `androidHostTest`; add instrumented tests only if device workflow appears |
 | No instrumented / UI-device tests | Camera, ML Kit, permissions and on-device Room regressions caught only by manual QA     | Low      | Add `androidTest` with Compose UI tests, or accept manual QA |
-| Screen-level UI unverified      | 5 component smoke classes only; screens need global Koin + window host                  | Low      | Accept as gap or build a hermetic screen harness (high cost)  |
-| Kover bound is advisory         | 70 % LINE floor with `warningInsteadOfFailure = true`; no per-layer tiers               | Low      | Tighten in Phase 8 once a stable baseline exists              |
+| Screen-level UI unverified      | 5 desktop component smoke classes + 1 Android host smoke; screens need global Koin + window host | Low | Accept as gap or build a hermetic screen harness (high cost) |
+| Kover tiers are advisory        | Per-layer ratchets (domain 97 / data 93 / app 40 LINE) with `warningInsteadOfFailure = true`; no overall gate | Low | Raise the ratchets as each layer stabilises |
 | `PowerShellWrapper` unverified  | CPU-arch mapping + RAM arithmetic have no direct test (Phase 1.1 rejected)              | Low      | Test through the `PCShell` seam if it becomes risky           |
-| No CI                           | `desktopTest` / `testDebugUnitTest` are not enforced on change                          | Medium   | Add a local pre-push task or CI when the project leaves demo scope |
-
-## Open Questions
-
-| Question                                      | Stakeholders | Status | Next Action                                      |
-|-----------------------------------------------|--------------|--------|--------------------------------------------------|
-| Start Phase 4 Android hardening?              | Maintainer   | Open   | `ActivityUtils`, `PermissionHandler`, `IntentUtils`, Android utils |
-| Add an instrumented source set?               | Maintainer   | Open   | Decide whether a local device/emulator workflow is acceptable |
-| Tighten Kover to per-layer tiers?             | Maintainer   | Open   | Phase 8 after the baseline is re-measured        |
-| Add a CI pipeline?                            | Maintainer   | Open   | Requires resolving the signing-property configuration check |
+| No CI                           | `desktopTest` / the Android host-test task are not enforced on change                   | Medium   | Add a local pre-push task or CI when the project leaves demo scope |
 
 ## Known Issues
 
@@ -38,11 +29,11 @@
 | Desktop builds are OS-specific           | Low      | Build on target OS / VM                         | Known (by design)            |
 | Fakes drift from gateway interfaces      | Low      | Update fakes when an interface changes          | Known (no mock regeneration) |
 | `BarcodeScannerViewModel` untested       | Low      | Manual QA on device                             | Known                        |
-| Both test tasks in one Gradle call OOM   | Medium   | Run `desktopTest` and `testDebugUnitTest` separately with `--max-workers=1` | Known |
-| Signing props required at configuration  | Medium   | Pass `-PPROJECT_KEY_PASSWORD` + `-PPROJECT_KEYSTORE_PASSWORD` to non-interactive invocations | Known |
+| Both test tasks in one Gradle call OOM   | Medium   | Run `desktopTest` and the Android host-test task separately with `--max-workers=1` | Known |
+| Android host-test task name               | Low      | Confirmed: `:composeApp:testAndroidHostTest` (source set `androidHostTest`)   | Resolved                     |
+| Signing props at configuration           | Medium   | `gradle.properties` supplies stub passwords (`demopass`); override with placeholders for real builds | Resolved (defaults present) |
 | Filtered test run replaces results dir   | Low      | Recount only after an unfiltered run            | Known (per-task results)     |
 | Robolectric Compose class costs ~9 s     | Low      | Prefer `desktopTest` unless Android runtime is required | Known (by design)    |
-| Compose 1.12.2 UI-test DSL deprecations  | Low      | Non-fatal; migrate to explicit catalog coordinates later | Known               |
 | Kover fails on dormant `dev` source set  | Low      | `excludedSourceSets.add("dev")` is required     | Known (0.9.11 workaround)    |
 
 ## Insights & Lessons Learned
@@ -51,12 +42,12 @@
 - Clean Architecture + Koin keeps features isolated and copyable
 - `expect/actual` cleanly separates platform code
 - `UseCaseResult` keeps error handling explicit
-- Splitting tests into `commonTest` + `desktopTest` + `androidUnitTest` keeps almost all tests target-independent
+- Splitting tests into `commonTest` + `desktopTest` + `androidHostTest` keeps almost all tests target-independent
 - `ViewModelTestRule` hides `Dispatchers.setMain`/`resetMain` and shares one scheduler via `runTest(rule.dispatcher)`
 - Koin `verify()` catches missing constructor bindings; runtime `koinApplication` tests catch lambda-resolved bindings
 - Handwritten fakes make test state inspectable and avoid a mocking-framework dependency
 - Robolectric unlocks real Android `SharedPreferences`/Room + Compose host tests without a device
-- Kover's merged `desktopDebug` variant gives one coverage number for both targets
+- Kover's merged `desktopDebug` variant reports desktop + Android together; per-layer tier variants gate each layer's budget
 
 ### Gotchas for Maintainers
 - `expect`/`actual` pairs must be updated together across source sets
@@ -65,8 +56,8 @@
   controls it, so VM tests must call `Dispatchers.setMain(TestDispatcher)`; set `progressDelayMs = 0` or use
   `setProgress(..., immediately = true)` to skip the debounce
 - `viewModelScope` hardcodes `Dispatchers.Main`: without `setMain` a VM's `init` coroutines run on
-  the Swing EDT (`desktopTest`) and throw on the Android host JVM (`testDebugUnitTest`)
-- `androidUnitTest` relies on `isReturnDefaultValues = true`; Robolectric Compose also needs
+  the Swing EDT (`desktopTest`) and throw on the Android host JVM (`androidHostTest`)
+- `androidHostTest` relies on `isReturnDefaultValues = true`; Robolectric Compose also needs
   `isIncludeAndroidResources = true`, `@GraphicsMode(NATIVE)` and a Java 21 test JVM
 - Use `@Config(application = Application::class)` on Robolectric classes — otherwise `.app.App.onCreate()` starts global Koin
 - Compose UI tests use `createComposeRule()` from `junit4.v2` and `PreviewDesktopAppTheme`; `DesktopAppTheme` needs global Koin
@@ -75,7 +66,10 @@
   must assert after that consumer drains (see `LoggerTest`)
 - Koin `verify()` only sees included modules — wrap `appComponent` in an aggregate `module { includes(...) }`
 - Fakes must be updated by hand whenever a gateway/`ErrorHandler` interface changes — nothing regenerates them
-- `commonTest` cannot touch JVM/desktop-only APIs; such tests belong in `desktopTest` (Android-only: `androidUnitTest`)
+- `commonTest` cannot touch JVM/desktop-only APIs; such tests belong in `desktopTest` (Android-only: `androidHostTest`)
+- AGP 9 module split: Android entry point lives in `:androidApp` (app tasks `assembleDebug`/`installDebug`), while `expect`/`actual` implementations and host tests stay in `:composeApp`; `:launcher` is unchanged
+- Shared UI uses `expect/actual` only for the platform host: `ImageGallery` lives in `commonMain`, its `ImageGalleryDialog` actuals live in `androidMain`/`desktopMain` — add new targets by implementing the actual
+- Legacy DSL and built-in-Kotlin opt-out flags are gone; signing properties come from `gradle.properties` stubs — override only with placeholders (`<your-key-password>` / `<your-keystore-password>`), never real secrets
 - Running both test tasks in one invocation forks ~115 JVMs and can OOM; run them separately
 - A `--tests`-filtered run replaces `build/test-results/<task>/`; totals are only valid after an unfiltered run
 
@@ -104,12 +98,13 @@
 
 | Item     | Code                                                                                         |
 |----------|----------------------------------------------------------------------------------------------|
-| Signing  | `composeApp/build.gradle.kts` (`signingConfigs`), `demokmp.jks`                              |
+| Signing  | `androidApp/build.gradle.kts` (`signingConfigs`), `demokmp.jks`                              |
 | Version  | `composeApp/build.gradle.kts` (`globalVersionName`/`globalVersionCode`)                      |
 | DI       | `app/di/*.kt`                                                                                |
 | UI base  | `app/common/viewmodel/BaseUiViewModel.kt`                                                    |
+| Shared UI| `app/ui/view/ImageGallery.kt`, `ImageGallery.android.kt`, `ImageGallery.desktop.kt`         |
 | Errors   | `domain/common/interactor/UseCaseResult.kt`, `app/error/*.kt`                                |
-| Tests    | `composeApp/src/commonTest/`, `desktopTest/`, `androidUnitTest/`                             |
+| Tests    | `composeApp/src/commonTest/`, `desktopTest/`, `androidHostTest/`                             |
 | VM rule  | `composeApp/src/commonTest/.../app/common/viewmodel/ViewModelTestRule.kt`                    |
 | Fakes    | `composeApp/src/commonTest/.../domain/gateway/Fake*.kt`, `.../data/shell/FakeShellManager.kt` |
 | Coverage | `composeApp/build.gradle.kts` (`kover`)                                                      |

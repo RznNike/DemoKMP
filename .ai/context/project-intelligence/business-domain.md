@@ -1,4 +1,4 @@
-<!-- Context: project-intelligence/business | Priority: high | Version: 1.4 | Updated: 2026-11-09 -->
+<!-- Context: project-intelligence/business | Priority: high | Version: 1.5 | Updated: 2026-12-04 -->
 
 # Business Domain
 
@@ -52,9 +52,9 @@ Solution: One runnable demo combining Clean Architecture, Compose UI, DI, DB,
 | Adoption     | Stars / clones / forks                        | Growing                                                     |
 | Completeness | Solutions demonstrated                        | Broad feature set                                           |
 | Build health | Builds on Windows/Linux + Android             | Green                                                       |
-| Quality      | Solutions covered by automated tests          | Broad (867 source tests; every ViewModel but one; UI smoke) |
+| Quality      | Solutions covered by automated tests          | Broad (893 source tests; every ViewModel but one; UI smoke) |
 | Testability  | Test runnable from one command on all targets | Green (desktop + Android host JVM)                          |
-| Coverage     | Kover line coverage on the merged variant     | Measured; 32.84 % baseline (advisory 70 % floor)            |
+| Coverage     | Kover line coverage on the merged variant     | Measured; 32.84 % baseline + advisory per-layer ratchets    |
 
 ## Roadmap Context
 
@@ -68,7 +68,7 @@ Solution: One runnable demo combining Clean Architecture, Compose UI, DI, DB,
 - Desktop builds are OS-specific (build on the OS you target)
 - Testing uses only `kotlin.test` + fakes, deliberately avoiding a mocking framework
 - Android coverage uses host-JVM tests (Robolectric) + Compose UI smoke; no instrumented/device tests
-- No CI — tests run locally; non-interactive Gradle invocations must supply the signing properties
+- No CI — tests run locally; `gradle.properties` supplies stub signing passwords for non-interactive builds
 
 ## Onboarding Checklist
 
@@ -81,10 +81,11 @@ Solution: One runnable demo combining Clean Architecture, Compose UI, DI, DB,
 
 | Context             | Location                                                         |
 |---------------------|------------------------------------------------------------------|
+| Modules             | `:androidApp` (Android entry point), `:composeApp` (shared KMP + desktop), `:launcher` (Kotlin/Native PC launcher) |
 | Project description | `README.md`, `README.ru.md`                                      |
 | Screenshots         | `readmeFiles/`                                                   |
 | Feature demos       | `composeApp/src/commonMain/kotlin/ru/rznnike/demokmp/**`         |
-| Test suite          | `composeApp/src/commonTest/`, `desktopTest/`, `androidUnitTest/` |
+| Test suite          | `composeApp/src/commonTest/`, `desktopTest/`, `androidHostTest/` |
 
 ## Related Files
 
