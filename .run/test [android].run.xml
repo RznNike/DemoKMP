@@ -10,7 +10,7 @@
       </option>
       <option name="taskNames">
         <list>
-          <option value="composeApp:testDebugUnitTest" />
+          <option value="composeApp:testAndroidHostTest" />
         </list>
       </option>
       <option name="vmOptions" />

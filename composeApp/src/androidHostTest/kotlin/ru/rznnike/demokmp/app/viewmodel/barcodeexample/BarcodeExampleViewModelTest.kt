@@ -6,8 +6,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * `BarcodeExampleViewModel` lives in `androidMain`, so this test belongs in `androidUnitTest`
- * (task `testDebugUnitTest`). The ViewModel has no collaborators and no coroutines — no Koin module
+ * `BarcodeExampleViewModel` lives in `androidMain`, so this test belongs in `androidHostTest`
+ * (task `testAndroidHostTest`). The ViewModel has no collaborators and no coroutines — no Koin module
  * and no `ViewModelTestRule` are needed.
  *
  * `barcodeFormats` is deliberately not asserted: it is built from `Barcode.FORMAT_*` constants, and

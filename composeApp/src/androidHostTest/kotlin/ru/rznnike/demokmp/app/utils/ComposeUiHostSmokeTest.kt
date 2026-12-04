@@ -25,14 +25,14 @@ private const val COUNTER_TEXT_TAG = "compose-host-counter"
 private const val INCREMENT_BUTTON_TAG = "compose-host-increment"
 
 /**
- * Proves the Android Compose UI-test host works in `androidUnitTest` (Robolectric, no device):
+ * Proves the Android Compose UI-test host works in `androidHostTest` (Robolectric, no device):
  * composition, semantics lookup, input dispatch and recomposition.
  *
  * It deliberately does not repeat `ComposeUtilsTest` (`Modifier.addIf`) — that test lives in
  * `desktopTest` and only needs a composition, not an Activity-hosted content view.
  *
  * `createComposeRule()` (v2) hosts content in an `androidx.activity.ComponentActivity`, which is
- * supplied by `androidx.compose.ui:ui-test-manifest` via `debugImplementation`.
+ * supplied by `androidx.compose.ui:ui-test-manifest` on the host-test classpath.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [37], application = Application::class)

@@ -12,8 +12,8 @@ import ru.rznnike.demokmp.app.dispatcher.event.EventDispatcher
 import ru.rznnike.demokmp.domain.common.FakeCoroutineScopeProvider
 
 /**
- * `ActivityViewModel` lives in `androidMain`, so this test belongs in `androidUnitTest`
- * (task `testDebugUnitTest`).
+ * `ActivityViewModel` lives in `androidMain`, so this test belongs in `androidHostTest`
+ * (task `testAndroidHostTest`).
  *
  * No `ViewModelTestRule` is needed: the ViewModel never touches `viewModelScope`, so
  * `Dispatchers.Main` is never used — only [EventDispatcher], which runs its listeners on the

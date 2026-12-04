@@ -1,5 +1,6 @@
 [versions]
 kotlin = "2.4.21"
+gradle = "9.4.1"
 compose = "1.13.0"
 coroutines = "1.11.0"
 koin = "4.2.2"
@@ -9,13 +10,19 @@ coil = "3.6.3"
 room = "2.8.5"
 filekit = "0.17.1"
 chucker = "4.4.0"
-vico = "3.3.1"
+vico = "3.4.0"
 markdown = "0.46.0"
 camera = "1.7.0"
 settings = "1.3.0"
 
+global-packageName = "ru.rznnike.demokmp"
+global-versionName = "1.0.0"
+global-versionCode = "1"
+
 android-minSdk = "26"
 android-targetSdk = "37"
+android-targetSdkMinor = "2"
+android-apkName = "DemoKMP"
 
 
 [libraries]
@@ -194,7 +201,8 @@ jetbrains-compose = { id = "org.jetbrains.compose", version.ref = "compose" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-android-application = { id = "com.android.application", version = "9.3.3" }
+android-application = { id = "com.android.application", version.ref = "gradle" }
+android-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "gradle" }
 
 # BuildConfig
 # https://github.com/yshrsmz/BuildKonfig

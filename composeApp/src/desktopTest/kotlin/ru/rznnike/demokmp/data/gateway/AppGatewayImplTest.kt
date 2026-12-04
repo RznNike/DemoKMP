@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 /**
  * Lives in `desktopTest` on purpose: the single instance socket is a desktop-only feature -
  * `AppGatewayImpl.checkIfAppIsAlreadyRunning()` short-circuits to `false` on Android
- * (`OperatingSystem.isAndroid`), so the occupied-port behaviour cannot be reproduced there.
+ * (`OperatingSystem.isAndroid`), so the occupied-port behavior cannot be reproduced there.
  */
 class AppGatewayImplTest {
     // Mirrors the production fallback: no launcher_configuration.ini exists in the test working directory

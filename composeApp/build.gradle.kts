@@ -1,4 +1,3 @@
-import com.android.build.api.dsl.ApkSigningConfig
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import com.codingfeline.buildkonfig.gradle.TargetConfigDsl
 import kotlinx.kover.gradle.plugin.dsl.AggregationType
@@ -14,7 +13,7 @@ import java.net.URLEncoder
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.android.library)
     alias(libs.plugins.jetbrains.compose)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.buildkonfig)
@@ -25,9 +24,12 @@ plugins {
     alias(libs.plugins.kover)
 }
 
-private val globalPackageName = "ru.rznnike.demokmp"
-private val globalVersionName = "1.0.0"
-private val globalVersionCode = 1
+private val globalPackageName = libs.versions.global.packageName.get()
+private val globalVersionName =  libs.versions.global.versionName.get()
+private val globalVersionCode = libs.versions.global.versionCode.get().toInt()
+private val globalMinSdk = libs.versions.android.minSdk.get().toInt()
+private val globalTargetSdk = libs.versions.android.targetSdk.get().toInt()
+private val globalTargetSdkMinor = libs.versions.android.targetSdkMinor.get().toInt()
 private val buildType = BuildType[System.getenv("BUILD_TYPE")]
 private val debug = buildType != BuildType.RELEASE
 private val runFromIDE = System.getenv("RUN_FROM_IDE").toBoolean()
@@ -38,12 +40,26 @@ private val launcherExecutableName = if (isWindows) "launcher.exe" else "launche
 private val launcherSourceFileName = if (isWindows) "launcher.exe" else "launcher.kexe"
 private val launcherLinkTask = ":launcher:linkReleaseExecutable" + if (isWindows) "MingwX64" else "LinuxX64"
 private val launcherBinaryDir = "${project.rootDir}/launcher/build/bin/$launcherTarget/releaseExecutable"
-private val apkName = "DemoKMP"
 
 kotlin {
-    androidTarget {
+    jvmToolchain(21)
+
+    android {
+        namespace = "$globalPackageName.shared"
+        minSdk = globalMinSdk
+        compileSdk { version = release(globalTargetSdk) { minorApiLevel = globalTargetSdkMinor } }
+
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_21)
+        }
+
+        androidResources {
+            enable = true
+        }
+
+        withHostTest {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
         }
     }
 
@@ -115,6 +131,8 @@ kotlin {
             implementation(libs.camera.compose)
             implementation(libs.camera.mlkit)
             implementation(libs.mlkit.barcode)
+
+            compileOnly(libs.chucker)
         }
 
         desktopMain.dependencies {
@@ -140,10 +158,11 @@ kotlin {
             implementation(libs.compose.ui.test)
         }
 
-        getByName("androidUnitTest").dependencies {
+        getByName("androidHostTest").dependencies {
             implementation(libs.robolectric)
             implementation(libs.junit4)
             implementation(libs.androidx.espresso.core)
+            implementation(libs.androidx.ui.test.manifest)
         }
     }
 
@@ -155,8 +174,7 @@ kotlin {
 dependencies {
     add("kspAndroid", libs.room.compiler)
     add("kspDesktop", libs.room.compiler)
-    debugImplementation(libs.compose.ui.tooling)
-    debugImplementation(libs.androidx.ui.test.manifest)
+    androidRuntimeClasspath(libs.compose.ui.tooling)
 }
 
 kover {
@@ -167,7 +185,7 @@ kover {
 
         createVariant("desktopDebug") {
             add("desktop")
-            add("debug")
+            add("android")
         }
 
         copyVariant("domainTier", "desktopDebug")
@@ -248,125 +266,10 @@ kover {
     }
 }
 
-android {
-    namespace = globalPackageName
-//    compileSdk = libs.versions.android.targetSdk.get().toInt()
-    compileSdk { version = release(37) { minorApiLevel = 2 } }
-    buildToolsVersion = "37.0.0"
-
-    signingConfigs {
-        create(
-            "config",
-            Action<ApkSigningConfig> {
-                storeFile = file("../demokmp.jks")
-                keyAlias = "demoKey"
-                if (project.hasProperty("PROJECT_KEY_PASSWORD") && project.hasProperty("PROJECT_KEYSTORE_PASSWORD")) {
-                    keyPassword = project.property("PROJECT_KEY_PASSWORD") as String
-                    storePassword = project.property("PROJECT_KEYSTORE_PASSWORD") as String
-                } else {
-                    throw GradleException("Not found signing config password properties")
-                }
-            }
-        )
-    }
-
-    defaultConfig {
-        applicationId = globalPackageName
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = globalVersionCode
-        versionName = globalVersionName
-    }
-
-    packaging {
-        resources {
-            excludes += "/META-INF/**"
-        }
-    }
-
-    buildTypes {
-        debug {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("config")
-            versionNameSuffix = ".${globalVersionCode} debug"
-        }
-        register("staging") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-android.pro")
-            signingConfig = signingConfigs.getByName("config")
-            versionNameSuffix = ".${globalVersionCode} staging"
-        }
-        release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-android.pro")
-            signingConfig = signingConfigs.getByName("config")
-            versionNameSuffix = ".${globalVersionCode}"
-        }
-    }
-
-    lint {
-        abortOnError = true
-        checkAllWarnings = true
-        ignoreWarnings = false
-        warningsAsErrors = false
-        checkDependencies = true
-        explainIssues = true
-        noLines = false
-        disable.add("MissingClass")
-        disable.add("NewApi")
-    }
-
-    applicationVariants.all {
-        outputs
-            .map { it as com.android.build.gradle.internal.api.BaseVariantOutputImpl }
-            .forEach {
-                it.outputFileName = "${apkName}_${globalVersionName}.${globalVersionCode}_${buildType.name}.apk"
-            }
-    }
-    afterEvaluate {
-        applicationVariants.configureEach {
-            val variantName = name.capitalized()
-            if (variantName != "Debug") {
-                project.tasks["compile${variantName}Sources"].dependsOn(project.tasks["lint${variantName}"])
-            }
-        }
-    }
-
-    compileOptions {
-        isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
-    kotlin {
-        jvmToolchain(21)
-    }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-            isReturnDefaultValues = true
-        }
-    }
-
-    @Suppress("UnstableApiUsage")
-    bundle.language.enableSplit = false
-
-    dependencies {
-        val stagingImplementation = configurations.getByName("stagingImplementation")
-
-        coreLibraryDesugaring(libs.desugaring)
-
-        debugImplementation(libs.chucker)
-        stagingImplementation(libs.chucker)
-        releaseImplementation(libs.chucker.noop)
-    }
-}
-
 compose {
     resources {
         packageOfResClass = "$globalPackageName.generated.resources"
+        publicResClass = true
     }
 
     desktop.application {
@@ -479,7 +382,7 @@ buildkonfig {
 }
 
 fun configureBuildKonfigFlavorFromAndroidTasks() {
-    val pattern = ":composeApp:[assemble|install|generate].*(Debug|Staging|Release)"
+    val pattern = ":androidApp:[assemble|install|generate].*(Debug|Staging|Release)"
     val runningTasks = project.gradle.startParameter.taskNames
     runningTasks.firstOrNull { it.matches(pattern.toRegex()) }?.let { matchingTask ->
         val matcher = pattern.toPattern().matcher(matchingTask)

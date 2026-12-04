@@ -14,7 +14,7 @@ private const val CHAIN_TAG = "addIf-chain"
  * `Modifier.addIf` takes a `@Composable` chain lambda, so it can only be invoked from a composition.
  * It stays in `desktopTest` because the behavior is pure common
  * code with nothing platform-specific to assert, and the desktop host is far cheaper than the
- * Robolectric host available to `androidUnitTest` (`ComposeUiHostSmokeTest`).
+ * Robolectric host available to `androidHostTest` (`ComposeUiHostSmokeTest`).
  *
  * The applied chain is observed through `testTag`, the standard way to assert a [Modifier] was
  * applied without pixel snapshots.

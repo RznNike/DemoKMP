@@ -137,7 +137,7 @@ Basic support for VS Code has been added to the project. Similar run configurati
 You can also create your own launch configurations based on the ones already added. To do this, edit ```.vscode/tasks.json``` file.
 
 #### Launch from IntelliJ IDEA (Android)
-To run this app on Android, use the standard ```composeApp``` configuration. The build type can be selected in the ```Build Variants``` menu in the sidebar (also available under ```Build -> Select Build Variant```).
+To run this app on Android, use the standard ```androidApp``` configuration. The build type can be selected in the ```Build Variants``` menu in the sidebar (also available under ```Build -> Select Build Variant```).
 
 #### App build launch (PC)
 This project is configured to build the application into a jar file. The target computer requires JVM version 21 or later to be installed.
@@ -173,7 +173,7 @@ If you have problems building your application, it is recommended to select JDK 
 #### For Android
 Use the standard tools provided by the IDE to build an Android application. You can build a signed APK or Bundle by going to ```Build -> Generate Signed App Bundle / APK```.
 
-*Note: don't forget to create your own signing key and replace the stub key from this project with it. Also, don't publish the signing key (don't put it in a repository, as this project does for simplicity) if you plan to release the source code of your application to the public. You can add the ```.jks``` key file to ```gitignore```, and move its passwords from ```gradle.properties``` to ```local.properties``` (by changing the ```signingConfigs``` block in ```build.gradle.kts```).*
+*Note: don't forget to create your own signing key and replace the stub key from this project with it. Also, don't publish the signing key (don't put it in a repository, as this project does for simplicity) if you plan to release the source code of your application to the public. You can add the ```.jks``` key file to ```gitignore```, and move its passwords from ```gradle.properties``` to ```local.properties``` (by changing the ```signingConfigs``` block in ```androidApp/build.gradle.kts```).*
 
 ## Use of AI
 In this project, AI was used solely to assist in writing tests. Everything else was written by hand by one meatbag (me).
