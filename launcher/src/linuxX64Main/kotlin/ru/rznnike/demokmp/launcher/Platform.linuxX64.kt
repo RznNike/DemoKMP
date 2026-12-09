@@ -74,13 +74,14 @@ internal actual fun launchDetached(
     return system(command) == 0
 }
 
-internal actual fun showErrorMessage(message: String) {
+internal actual fun showErrorMessage(header: String, message: String) {
+    val quotedHeader = quotePosixArgument(header)
     val quotedMessage = quotePosixArgument(message)
     val commands = listOf(
-        "kdialog --title \"Launch error\" --error $quotedMessage",
-        "xdialog --title \"Launch error\" --msgbox $quotedMessage",
-        "zenity --title \"Launch error\" --error --text=$quotedMessage",
-        "fly-dialog --title \"Launch error\" --error $quotedMessage"
+        "kdialog --title $quotedHeader --error $quotedMessage",
+        "xdialog --title $quotedHeader --msgbox $quotedMessage",
+        "zenity --title $quotedHeader --error --text=$quotedMessage",
+        "fly-dialog --title $quotedHeader --error $quotedMessage"
     )
     for (command in commands) {
         if (system("$command >/dev/null 2>&1") == 0) return

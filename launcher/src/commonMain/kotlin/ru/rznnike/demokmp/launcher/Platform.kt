@@ -21,4 +21,4 @@ internal expect fun launchDetached(
     workingDirectory: String
 ): Boolean
 
-internal expect fun showErrorMessage(message: String)
+internal expect fun showErrorMessage(header: String, message: String)

@@ -142,11 +142,11 @@ internal actual fun launchDetached(
     created != 0
 }
 
-internal actual fun showErrorMessage(message: String) {
+internal actual fun showErrorMessage(header: String, message: String) {
     MessageBoxW(
         hWnd = null,
         lpText = message,
-        lpCaption = "Launch error",
+        lpCaption = header,
         uType = (MB_OK or MB_ICONERROR).convert()
     )
 }

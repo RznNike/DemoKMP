@@ -3,12 +3,12 @@ package ru.rznnike.demokmp.launcher
 private const val JAVA_PATH_KEY = "java_path"
 private const val RENDER_API_KEY = "render_api"
 
-data class LauncherConfig(
+internal data class LauncherConfig(
     val javaPath: String = "",
     val renderApi: String = ""
 )
 
-fun String.toLauncherConfig(): LauncherConfig {
+internal fun String.toLauncherConfig(): LauncherConfig {
     val configMap = split("\n", "\r")
         .filter { it.isNotBlank() }
         .associate { line ->
