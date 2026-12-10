@@ -2,6 +2,8 @@ package ru.rznnike.demokmp.launcher
 
 internal expect val pathSeparator: Char
 
+internal expect fun currentSystemLanguageTag(): String?
+
 internal expect fun executableDirectory(): String
 
 internal expect fun pathExists(path: String): Boolean

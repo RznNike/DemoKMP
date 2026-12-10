@@ -11,6 +11,20 @@ private const val SAFE_POSIX_ARGUMENT_CHARACTERS = "._-/:=@+,"
 
 internal actual val pathSeparator: Char = '/'
 
+internal actual fun currentSystemLanguageTag(): String? {
+    val tag = sequenceOf("LC_ALL", "LC_MESSAGES", "LANG")
+        .mapNotNull { getenv(it)?.toKString() }
+        .firstOrNull { it.isNotBlank() && it != "C" && it != "POSIX" }
+        ?: return null
+
+    return tag.substringBefore('.')
+        .substringBefore('@')
+        .substringBefore('_')
+        .substringBefore('-')
+        .lowercase()
+        .takeIf { it.isNotBlank() }
+}
+
 internal actual fun executableDirectory(): String = memScoped {
     val buffer = allocArray<ByteVar>(EXECUTABLE_PATH_BUFFER_SIZE)
     val length = readlink("/proc/self/exe", buffer, (EXECUTABLE_PATH_BUFFER_SIZE - 1).toULong())

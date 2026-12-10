@@ -10,8 +10,21 @@ private const val FILE_READ_BUFFER_SIZE = 8192
 private const val JAVA_EXECUTABLE_NAME = "java"
 private const val WINDOWLESS_JAVA_EXECUTABLE_NAME = "javaw.exe"
 private const val EXECUTABLE_EXTENSION = ".exe"
+private const val LOCALE_NAME_MAX_LENGTH = 85
 
 internal actual val pathSeparator: Char = '\\'
+
+internal actual fun currentSystemLanguageTag(): String? = memScoped {
+    val buffer = allocArray<UShortVar>(LOCALE_NAME_MAX_LENGTH)
+    val length = GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
+    if (length <= 0) return@memScoped null
+
+    buffer.toKString()
+        .substringBefore('-')
+        .substringBefore('_')
+        .lowercase()
+        .takeIf { it.isNotBlank() }
+}
 
 internal actual fun executableDirectory(): String = memScoped {
     val buffer = allocArray<UShortVar>(EXECUTABLE_PATH_BUFFER_SIZE)
