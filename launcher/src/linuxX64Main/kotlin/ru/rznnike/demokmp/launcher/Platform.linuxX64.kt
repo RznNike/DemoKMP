@@ -4,12 +4,18 @@ package ru.rznnike.demokmp.launcher
 
 import kotlinx.cinterop.*
 import platform.posix.*
+import ru.rznnike.demokmp.launcher.localization.normalizeLanguageTag
 
 private const val EXECUTABLE_PATH_BUFFER_SIZE = 4096
 private const val FILE_READ_BUFFER_SIZE = 8192
 private const val SAFE_POSIX_ARGUMENT_CHARACTERS = "._-/:=@+,"
 
 internal actual val pathSeparator: Char = '/'
+
+internal actual fun currentSystemLanguageTag(): String? =
+    sequenceOf("LC_ALL", "LC_MESSAGES", "LANG")
+        .mapNotNull { getenv(it)?.toKString() }
+        .firstNotNullOfOrNull(::normalizeLanguageTag)
 
 internal actual fun executableDirectory(): String = memScoped {
     val buffer = allocArray<ByteVar>(EXECUTABLE_PATH_BUFFER_SIZE)
@@ -74,20 +80,21 @@ internal actual fun launchDetached(
     return system(command) == 0
 }
 
-internal actual fun showErrorMessage(message: String) {
+internal actual fun showErrorMessage(header: String, message: String) {
+    val quotedHeader = quotePosixArgument(header)
     val quotedMessage = quotePosixArgument(message)
     val commands = listOf(
-        "kdialog --title \"Launch error\" --error $quotedMessage",
-        "xdialog --title \"Launch error\" --msgbox $quotedMessage",
-        "zenity --title \"Launch error\" --error --text=$quotedMessage",
-        "fly-dialog --title \"Launch error\" --error $quotedMessage"
+        "kdialog --title $quotedHeader --error $quotedMessage",
+        "xdialog --title $quotedHeader --msgbox $quotedMessage",
+        "zenity --title $quotedHeader --error --text=$quotedMessage",
+        "fly-dialog --title $quotedHeader --error $quotedMessage"
     )
     for (command in commands) {
         if (system("$command >/dev/null 2>&1") == 0) return
     }
 }
 
-private fun buildPosixCommand(
+internal fun buildPosixCommand(
     executable: String,
     arguments: List<String>,
     redirectStandardError: Boolean = false
@@ -96,7 +103,7 @@ private fun buildPosixCommand(
     return if (redirectStandardError) "$command 2>&1" else command
 }
 
-private fun quotePosixArgument(argument: String): String =
+internal fun quotePosixArgument(argument: String): String =
     if (argument.isNotEmpty() && argument.all { it.isLetterOrDigit() || it in SAFE_POSIX_ARGUMENT_CHARACTERS }) {
         argument
     } else {

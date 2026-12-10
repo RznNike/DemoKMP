@@ -4,14 +4,24 @@ package ru.rznnike.demokmp.launcher
 
 import kotlinx.cinterop.*
 import platform.windows.*
+import ru.rznnike.demokmp.launcher.localization.normalizeLanguageTag
 
 private const val EXECUTABLE_PATH_BUFFER_SIZE = 32768
 private const val FILE_READ_BUFFER_SIZE = 8192
 private const val JAVA_EXECUTABLE_NAME = "java"
 private const val WINDOWLESS_JAVA_EXECUTABLE_NAME = "javaw.exe"
 private const val EXECUTABLE_EXTENSION = ".exe"
+private const val LOCALE_NAME_MAX_LENGTH = 85
 
 internal actual val pathSeparator: Char = '\\'
+
+internal actual fun currentSystemLanguageTag(): String? = memScoped {
+    val buffer = allocArray<UShortVar>(LOCALE_NAME_MAX_LENGTH)
+    val length = GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
+    if (length <= 0) return@memScoped null
+
+    normalizeLanguageTag(buffer.toKString())
+}
 
 internal actual fun executableDirectory(): String = memScoped {
     val buffer = allocArray<UShortVar>(EXECUTABLE_PATH_BUFFER_SIZE)
@@ -142,11 +152,11 @@ internal actual fun launchDetached(
     created != 0
 }
 
-internal actual fun showErrorMessage(message: String) {
+internal actual fun showErrorMessage(header: String, message: String) {
     MessageBoxW(
         hWnd = null,
         lpText = message,
-        lpCaption = "Launch error",
+        lpCaption = header,
         uType = (MB_OK or MB_ICONERROR).convert()
     )
 }
@@ -178,12 +188,32 @@ private fun MemScope.allocWideString(value: String): CPointer<UShortVar> {
     return buffer
 }
 
-private fun buildWindowsCommandLine(executable: String, arguments: List<String>): String =
+internal fun buildWindowsCommandLine(executable: String, arguments: List<String>): String =
     (listOf(executable) + arguments).joinToString(" ") { quoteWindowsArgument(it) }
 
-private fun quoteWindowsArgument(argument: String): String =
-    if (argument.isEmpty() || argument.any { it.isWhitespace() } || '"' in argument) {
-        "\"" + argument.replace("\"", "\\\"") + "\""
-    } else {
-        argument
+internal fun quoteWindowsArgument(argument: String): String {
+    if (argument.isEmpty()) return "\"\""
+    if (argument.none { it.isWhitespace() || it == '"' }) return argument
+
+    return buildString {
+        append('"')
+        var backslashes = 0
+        argument.forEach { char ->
+            when (char) {
+                '\\' -> backslashes++
+                '"' -> {
+                    append("\\".repeat(backslashes * 2 + 1))
+                    append(char)
+                    backslashes = 0
+                }
+                else -> {
+                    append("\\".repeat(backslashes))
+                    append(char)
+                    backslashes = 0
+                }
+            }
+        }
+        append("\\".repeat(backslashes * 2))
+        append('"')
     }
+}

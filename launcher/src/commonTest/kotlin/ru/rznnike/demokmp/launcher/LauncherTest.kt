@@ -35,18 +35,22 @@ class LauncherTest {
     }
 
     @Test
-    fun `formatJavaVersionError includes the detected version`() {
-        assertEquals(
-            "Java 21+ required for launch, current version - 11",
-            formatJavaVersionError(11)
-        )
+    fun `joinPath joins parts with the platform separator`() {
+        assertEquals("a${pathSeparator}b", joinPath("a", "b"))
     }
 
     @Test
-    fun `formatJavaVersionError reports none when version is unknown`() {
-        assertEquals(
-            "Java 21+ required for launch, current version - none",
-            formatJavaVersionError(null)
-        )
+    fun `joinPath skips empty parts`() {
+        assertEquals("a${pathSeparator}b", joinPath("a", "", "b"))
+    }
+
+    @Test
+    fun `joinPath returns a single part unchanged`() {
+        assertEquals("a", joinPath("a"))
+    }
+
+    @Test
+    fun `joinPath returns an empty string when there are no parts`() {
+        assertEquals("", joinPath())
     }
 }

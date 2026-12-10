@@ -2,6 +2,8 @@ package ru.rznnike.demokmp.launcher
 
 internal expect val pathSeparator: Char
 
+internal expect fun currentSystemLanguageTag(): String?
+
 internal expect fun executableDirectory(): String
 
 internal expect fun pathExists(path: String): Boolean
@@ -21,4 +23,4 @@ internal expect fun launchDetached(
     workingDirectory: String
 ): Boolean
 
-internal expect fun showErrorMessage(message: String)
+internal expect fun showErrorMessage(header: String, message: String)
