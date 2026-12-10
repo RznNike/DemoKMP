@@ -4,6 +4,7 @@ package ru.rznnike.demokmp.launcher
 
 import kotlinx.cinterop.*
 import platform.windows.*
+import ru.rznnike.demokmp.launcher.localization.normalizeLanguageTag
 
 private const val EXECUTABLE_PATH_BUFFER_SIZE = 32768
 private const val FILE_READ_BUFFER_SIZE = 8192
@@ -19,11 +20,7 @@ internal actual fun currentSystemLanguageTag(): String? = memScoped {
     val length = GetUserDefaultLocaleName(buffer, LOCALE_NAME_MAX_LENGTH)
     if (length <= 0) return@memScoped null
 
-    buffer.toKString()
-        .substringBefore('-')
-        .substringBefore('_')
-        .lowercase()
-        .takeIf { it.isNotBlank() }
+    normalizeLanguageTag(buffer.toKString())
 }
 
 internal actual fun executableDirectory(): String = memScoped {
@@ -191,12 +188,32 @@ private fun MemScope.allocWideString(value: String): CPointer<UShortVar> {
     return buffer
 }
 
-private fun buildWindowsCommandLine(executable: String, arguments: List<String>): String =
+internal fun buildWindowsCommandLine(executable: String, arguments: List<String>): String =
     (listOf(executable) + arguments).joinToString(" ") { quoteWindowsArgument(it) }
 
-private fun quoteWindowsArgument(argument: String): String =
-    if (argument.isEmpty() || argument.any { it.isWhitespace() } || '"' in argument) {
-        "\"" + argument.replace("\"", "\\\"") + "\""
-    } else {
-        argument
+internal fun quoteWindowsArgument(argument: String): String {
+    if (argument.isEmpty()) return "\"\""
+    if (argument.none { it.isWhitespace() || it == '"' }) return argument
+
+    return buildString {
+        append('"')
+        var backslashes = 0
+        argument.forEach { char ->
+            when (char) {
+                '\\' -> backslashes++
+                '"' -> {
+                    append("\\".repeat(backslashes * 2 + 1))
+                    append(char)
+                    backslashes = 0
+                }
+                else -> {
+                    append("\\".repeat(backslashes))
+                    append(char)
+                    backslashes = 0
+                }
+            }
+        }
+        append("\\".repeat(backslashes * 2))
+        append('"')
     }
+}

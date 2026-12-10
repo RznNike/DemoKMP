@@ -33,4 +33,24 @@ class LauncherTest {
             arguments
         )
     }
+
+    @Test
+    fun `joinPath joins parts with the platform separator`() {
+        assertEquals("a${pathSeparator}b", joinPath("a", "b"))
+    }
+
+    @Test
+    fun `joinPath skips empty parts`() {
+        assertEquals("a${pathSeparator}b", joinPath("a", "", "b"))
+    }
+
+    @Test
+    fun `joinPath returns a single part unchanged`() {
+        assertEquals("a", joinPath("a"))
+    }
+
+    @Test
+    fun `joinPath returns an empty string when there are no parts`() {
+        assertEquals("", joinPath())
+    }
 }
