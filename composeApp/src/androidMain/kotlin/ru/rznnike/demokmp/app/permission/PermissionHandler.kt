@@ -25,7 +25,7 @@ class PermissionHandler(
             else -> {
                 permissionsState = rememberMultiplePermissionsState(permissions) { results ->
                     callback?.invoke(
-                        results.all { (_, result) -> result }
+                        results.all { [_, result] -> result }
                     )
                 }
             }

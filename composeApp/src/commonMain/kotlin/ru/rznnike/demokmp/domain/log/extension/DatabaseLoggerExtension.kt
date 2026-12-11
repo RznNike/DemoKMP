@@ -142,6 +142,7 @@ class DatabaseLoggerExtension(
         }
 
         fun startPeriodicClearing(clearingPeriodMs: Long) {
+            @Suppress("RETURN_VALUE_NOT_USED")
             Timer().schedule(
                 delay = 0,
                 period = clearingPeriodMs

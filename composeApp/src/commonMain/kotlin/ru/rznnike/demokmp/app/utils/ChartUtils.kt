@@ -50,7 +50,7 @@ fun <M : MeasuringContext, D : DrawingContext> rememberSimpleHorizontalLegend(
     val legendShape = MaterialTheme.shapes.extraSmall
     return rememberHorizontalLegend(
         items = {
-            items.forEach { (color, text) ->
+            items.forEach { [color, text] ->
                 add(
                     LegendItem(
                         icon = ShapeComponent(

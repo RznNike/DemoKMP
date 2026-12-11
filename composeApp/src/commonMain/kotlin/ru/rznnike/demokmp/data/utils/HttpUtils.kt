@@ -40,7 +40,7 @@ fun Request.toLog(level: HttpLogLevel): String {
             }
         }
 
-        headers.forEach { (name, value) ->
+        headers.forEach { [name, value] ->
             logBuilder.appendLine("$name: $value")
         }
 
@@ -102,7 +102,7 @@ fun Response.toLog(level: HttpLogLevel, bufferedBody: Buffer?, durationMs: Long?
 
     if (logHeaders) {
         val headers = headers
-        headers.forEach { (name, value) ->
+        headers.forEach { [name, value] ->
             logBuilder.appendLine("$name: $value")
         }
 
