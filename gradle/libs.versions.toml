@@ -1,12 +1,12 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 gradle = "9.4.1"
 compose = "1.13.0"
 coroutines = "1.11.0"
 koin = "4.2.2"
 ktorfit = "2.7.5"
 ktor = "3.6.2"
-coil = "3.6.3"
+coil = "3.7.0"
 room = "2.8.5"
 filekit = "0.17.1"
 chucker = "4.4.0"
@@ -210,7 +210,7 @@ buildkonfig = { id = "com.codingfeline.buildkonfig", version = "0.24.1" }
 
 # KSP
 # https://mvnrepository.com/artifact/com.google.devtools.ksp/com.google.devtools.ksp.gradle.plugin?repo=central
-ksp = { id = "com.google.devtools.ksp", version = "2.3.14" }
+ksp = { id = "com.google.devtools.ksp", version = "2.3.15" }
 
 # Ktorfit - network
 ktorfit = { id = "de.jensklingenberg.ktorfit", version.ref = "ktorfit" }
